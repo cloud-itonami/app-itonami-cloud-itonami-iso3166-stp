@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-stp
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.stpmarketentrycompliance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-stp")
+  (:iri-base "https://itonami.cloud/ns/stp-market-entry-compliance#")
+
+  (class :stp-market-entry-compliance/MarketEntryApplication
+    (:extends [:kotoba/Resource])
+    (:implements [:stp-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :stp-market-entry-compliance/entityId)
+    (:required [:stp-market-entry-compliance/entityId :stp-market-entry-compliance/applicantName :stp-market-entry-compliance/iso3166Code :stp-market-entry-compliance/submissionTimestamp :stp-market-entry-compliance/currentPhase :stp-market-entry-compliance/isApproved])
+    (:invariant "count(complianceChecks for application) == 6")
+    (:meaning "Enforces that exactly six compliance checks are evaluated per market-entry application, matching the São Tomé and Príncipe governor specific"))
+
+  (class :stp-market-entry-compliance/ComplianceCheck
+    (:extends [:kotoba/Resource])
+    (:implements [:stp-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :stp-market-entry-compliance/entityId)
+    (:required [:stp-market-entry-compliance/entityId :stp-market-entry-compliance/checkCode :stp-market-entry-compliance/checkDescription :stp-market-entry-compliance/resultStatus :stp-market-entry-compliance/evaluatedAt :stp-market-entry-compliance/confidenceScore])
+    (:invariant "forall entry in auditLedger: entry.isImmutable == true")
+    (:meaning "Guarantees that audit ledger entries are append-only and cannot be modified or deleted once written."))
+
+  (class :stp-market-entry-compliance/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:stp-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :stp-market-entry-compliance/entityId)
+    (:required [:stp-market-entry-compliance/entityId :stp-market-entry-compliance/eventType :stp-market-entry-compliance/actorIdentity :stp-market-entry-compliance/occurredAt :stp-market-entry-compliance/payloadHash :stp-market-entry-compliance/isImmutable])
+    (:invariant "forall transition: nextPhase.phaseOrder > currentPhase.phaseOrder")
+    (:meaning "Ensures that phase transitions follow the defined StateGraph order and never regress to a prior phase."))
+
+  (class :stp-market-entry-compliance/RegistryRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:stp-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :stp-market-entry-compliance/entityId)
+    (:required [:stp-market-entry-compliance/entityId :stp-market-entry-compliance/companyRegistrationNumber :stp-market-entry-compliance/registeredEntityName :stp-market-entry-compliance/registrationDate :stp-market-entry-compliance/isActive :stp-market-entry-compliance/jurisdictionCode])
+    (:invariant "forall record in memStore: exists record in datomicStore with identical entityId and properties")
+    (:meaning "Maintains parity between MemStore and DatomicStore backends as required by the store contract tests."))
+
+  (class :stp-market-entry-compliance/PhaseDefinition
+    (:extends [:kotoba/Resource])
+    (:implements [:stp-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :stp-market-entry-compliance/entityId)
+    (:required [:stp-market-entry-compliance/entityId :stp-market-entry-compliance/phaseName :stp-market-entry-compliance/phaseOrder :stp-market-entry-compliance/isTerminal :stp-market-entry-compliance/allowedTransitions :stp-market-entry-compliance/timeoutMinutes])
+    (:invariant "forall application: application.iso3166Code == 'STP'")
+    (:meaning "Restricts all compliance operations to the São Tomé and Príncipe (STP) jurisdiction as defined by ISO 3166-1 alpha-3."))
+
+  (class :stp-market-entry-compliance/GovernorPolicy
+    (:extends [:kotoba/Resource])
+    (:implements [:stp-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :stp-market-entry-compliance/entityId)
+    (:required [:stp-market-entry-compliance/entityId :stp-market-entry-compliance/policyCode :stp-market-entry-compliance/policyDescription :stp-market-entry-compliance/severity :stp-market-entry-compliance/isEnabled :stp-market-entry-compliance/lastModifiedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A governance policy rule enforced by the market-entry compliance governor for São Tomé and Príncipe."))
+
+  (relation :stp-market-entry-compliance/applicationHasComplianceChecks
+    (:from :stp-market-entry-compliance/MarketEntryApplication)
+    (:to :stp-market-entry-compliance/ComplianceCheck)
+    (:foreign-key :stp-market-entry-compliance/entityId))
+
+  (relation :stp-market-entry-compliance/complianceCheckReferencesRegistry
+    (:from :stp-market-entry-compliance/ComplianceCheck)
+    (:to :stp-market-entry-compliance/RegistryRecord)
+    (:foreign-key :stp-market-entry-compliance/entityId))
+
+  (relation :stp-market-entry-compliance/applicationHasAuditEntries
+    (:from :stp-market-entry-compliance/MarketEntryApplication)
+    (:to :stp-market-entry-compliance/AuditLedgerEntry)
+    (:foreign-key :stp-market-entry-compliance/entityId))
+
+  (relation :stp-market-entry-compliance/applicationFollowsPhase
+    (:from :stp-market-entry-compliance/MarketEntryApplication)
+    (:to :stp-market-entry-compliance/PhaseDefinition)
+    (:foreign-key :stp-market-entry-compliance/entityId))
+
+  (relation :stp-market-entry-compliance/governorPolicyEnforcesCheck
+    (:from :stp-market-entry-compliance/GovernorPolicy)
+    (:to :stp-market-entry-compliance/ComplianceCheck)
+    (:foreign-key :stp-market-entry-compliance/entityId))
+
+  (action :stp-market-entry-compliance/submit-market-entry-application
+    (:target :stp-market-entry-compliance/MarketEntryApplication)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new market-entry application and initiates the StateGraph pipeline for São Tomé and Príncipe procurement compliance evaluation."))
+
+  (action :stp-market-entry-compliance/evaluate-compliance-check
+    (:target :stp-market-entry-compliance/ComplianceCheck)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs a single governor check (one of six) against the application's registry data and records the pass/fail/hold result."))
+
+  (action :stp-market-entry-compliance/advance-application-phase
+    (:target :stp-market-entry-compliance/MarketEntryApplication)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transitions the application to the next phase in the langgraph-clj StateGraph, respecting allowed transitions defined in PhaseDefinition."))
+
+  (action :stp-market-entry-compliance/append-audit-ledger-entry
+    (:target :stp-market-entry-compliance/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends an immutable entry to the append-only audit ledger, capturing state transitions, decisions, or governance actions."))
+
+  (action :stp-market-entry-compliance/verify-registry-record
+    (:target :stp-market-entry-compliance/RegistryRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Queries the DGRN Guiché Único para Empresas to verify or refresh the commercial/company registration status for a supplier."))
+
+)
