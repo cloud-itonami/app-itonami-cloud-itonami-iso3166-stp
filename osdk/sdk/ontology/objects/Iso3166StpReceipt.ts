@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { MarketEntryApplication } from './MarketEntryApplication.js';
+import type { Iso3166StpSchemeEntry } from './Iso3166StpSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,32 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace PhaseDefinition {
+export namespace Iso3166StpReceipt {
   export type PropertyKeys =
-    | 'allowedTransitions'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isTerminal'
-    | 'phaseName'
-    | 'phaseOrder'
-    | 'timeoutMinutes'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly application: $SingleLinkAccessor<MarketEntryApplication>;
+    readonly schemeEntry: $SingleLinkAccessor<Iso3166StpSchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AllowedTransitions'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly allowedTransitions: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,12 +58,6 @@ export namespace PhaseDefinition {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -74,27 +70,39 @@ export namespace PhaseDefinition {
     /**
      *   property status: active
      *
-     *   display name: 'IsTerminal'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isTerminal: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PhaseName'
+     *   display name: 'ReceiptId'
      */
-    readonly phaseName: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'PhaseOrder'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly phaseOrder: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TimeoutMinutes'
+     *   display name: 'RootCid'
      */
-    readonly timeoutMinutes: $PropType['integer'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,38 +115,44 @@ export namespace PhaseDefinition {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<PhaseDefinition, PhaseDefinition.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Iso3166StpReceipt, Iso3166StpReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof PhaseDefinition.Props = keyof PhaseDefinition.Props,
-  > = $Osdk.Instance<PhaseDefinition, OPTIONS, K>;
+    K extends keyof Iso3166StpReceipt.Props = keyof Iso3166StpReceipt.Props,
+  > = $Osdk.Instance<Iso3166StpReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof PhaseDefinition.Props = keyof PhaseDefinition.Props,
+    K extends keyof Iso3166StpReceipt.Props = keyof Iso3166StpReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface PhaseDefinition extends $ObjectTypeDefinition {
+export interface Iso3166StpReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'PhaseDefinition';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Iso3166StpReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: PhaseDefinition.ObjectSet;
-    props: PhaseDefinition.Props;
-    linksType: PhaseDefinition.Links;
-    strictProps: PhaseDefinition.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'PhaseDefinition';
-    description: 'A named phase in the langgraph-clj StateGraph pipeline that governs market-entry processing flow.';
-    displayName: 'Phase Definition';
+    objectSet: Iso3166StpReceipt.ObjectSet;
+    props: Iso3166StpReceipt.Props;
+    linksType: Iso3166StpReceipt.Links;
+    strictProps: Iso3166StpReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Iso3166StpReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISO3166-STP.';
+    displayName: 'ISO3166-STP Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,24 +160,24 @@ export interface PhaseDefinition extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      application: $ObjectMetadata.Link<MarketEntryApplication, false>;
+      schemeEntry: $ObjectMetadata.Link<Iso3166StpSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AllowedTransitions'
+       *   display name: 'CanonicalTargetId'
        */
-      allowedTransitions: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,12 +193,6 @@ export interface PhaseDefinition extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -197,27 +205,39 @@ export interface PhaseDefinition extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsTerminal'
+       *   display name: 'OntologyVerificationState'
        */
-      isTerminal: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PhaseName'
+       *   display name: 'ReceiptId'
        */
-      phaseName: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PhaseOrder'
+       *   display name: 'RepositoryAnchorId'
        */
-      phaseOrder: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TimeoutMinutes'
+       *   display name: 'RootCid'
        */
-      timeoutMinutes: $PropertyDef<'integer', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,22 +250,28 @@ export interface PhaseDefinition extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.PhaseDefinition';
+    rid: 'ri.Iso3166StpReceipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const PhaseDefinition = {
+export const Iso3166StpReceipt = {
   type: 'object',
-  apiName: 'PhaseDefinition',
+  apiName: 'Iso3166StpReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.PhaseDefinition',
+    rid: 'ri.Iso3166StpReceipt',
   },
-} satisfies PhaseDefinition & { internalDoNotUseMetadata: { rid: string } } as PhaseDefinition;
+} satisfies Iso3166StpReceipt & { internalDoNotUseMetadata: { rid: string } } as Iso3166StpReceipt;
